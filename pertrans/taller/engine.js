@@ -44,7 +44,7 @@ function parse(text,filename){
  if(invoice&&invoiceAmount===null)invoiceAmount=P.num(pick(text,/(?:TOTAL BRUTO|TOTAL)\s*(?:CLP|\$)?\s*([\d.,]+)/i));
  const hasText=text.trim().length>45,issues=[];
  if(fdate&&date!==fdate[3]+'-'+fdate[2]+'-'+fdate[1])issues.push('Fecha del nombre no coincide con el respaldo');
- const named=filename.match(/\$([\d.]+)/);if(named&&amount!==null&&P.num(named[1])!==amount)issues.push('Monto en nombre del archivo no coincide con respaldo: revisar');
+ const named=filename.match(/\$([\d.]+)/);if(named&&amount!==null&&P.num(named[1].replace(/\.+$/,''))!==amount)issues.push('Monto en nombre del archivo no coincide con respaldo: revisar');
  if(!hasText)issues.push('Sin texto legible: completa los campos usando el respaldo');
  if(!vendor)issues.push('Proveedor sin identificar');
  if(!mobile)issues.push('Asigna móvil, STOCK o TALLER');
@@ -62,6 +62,7 @@ function match(c,existing,others=[]){
  const doc=String(c.doc).replace(/\W/g,''),rut=P.norm(c.rut);
  const duplicate=existing.find(r=>rut&&P.norm(r.rut)===rut&&doc&&String(r.doc).replace(/\W/g,'')===doc);
  if(duplicate&&P.norm(c.kind)===P.norm(duplicate.kind))return {type:'duplicate',row:duplicate.row,message:'Documento ya registrado en fila '+duplicate.row};
+ if(!doc&&c.paid!==null&&rut){const same=existing.find(r=>P.norm(r.rut)===rut&&r.date===c.date&&r.paid===c.paid&&String(r.mobile)===String(c.mobile));if(same)return {type:'duplicate',row:same.row,message:'Mismo proveedor, fecha, monto y móvil sin folio en fila '+same.row+'; revisa el respaldo'};}
  const txn=c.transaction&&existing.find(r=>String(r.notes).includes(c.transaction));
  if(txn)return {type:'duplicate',row:txn.row,message:'Transferencia ya registrada en fila '+txn.row};
  const batch=others.find(o=>o!==c&&!o.omit&&(!c.allocation||o.allocation!==c.allocation)&&rut&&P.norm(o.rut)===rut&&((doc&&o.doc===c.doc&&o.kind===c.kind)||(c.transaction&&c.transaction===o.transaction)));
