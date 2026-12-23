@@ -1,6 +1,6 @@
 # PERTRANS · Centro de control
 
-Cuatro procesos independientes. AM/PM queda fuera.
+Seis procesos independientes. AM/PM queda fuera.
 
 ## Primera vez
 1. Combustible: carga tu Excel base o último corte revisado; luego COPEC. Para fuente mensual usa el reporte acumulado del mes. No ordenes una sola columna en los archivos de origen.
@@ -58,3 +58,17 @@ Este módulo registra pagos y descuentos informados; no ejecuta descuentos en la
 6. Descarga el Excel actualizado para conservar pagos, cuotas y la nueva hoja **Antecedentes patentes**. Descarga además el respaldo JSON completo para conservar Word e imágenes, que no se incrustan en el Excel.
 
 Los documentos se procesan en el navegador. La carga de respaldo Word fue verificada mediante pruebas de extracción de texto e imagen incrustada; la prueba de carga de archivos en el navegador de desarrollo quedó interrumpida.
+
+
+## Costo mensual por vehículo
+
+1. Abre Costos consolidados y carga el último Excel de costos aprobado, con Datos, Graficos, Combustible, Autopistas, Taller, OT y Multas. El maestro de Datos se conserva; actualízalo en el modelo antes de usarlo si cambió la flota.
+2. Selecciona el mes y carga los archivos de cada categoría. Combustible: SHEET del informe de rendimiento. TAG: Resumen del informe mensual. Taller: pestaña de compras del mes. OT: export revisado. Multas: listado de multas efectivamente pagadas en ese mes. Si verificaste que una categoría no tiene movimientos, decláralo expresamente.
+3. Confirma el alcance del mes. El cruce por patente y móvil conserva registros no asignados como respaldo. El costo de insumos OT se calcula como MAX(0, OT válida - compras directas), conforme al modelo validado. No se suma stock como compra directa; se excluyen multas sin correspondencia con el maestro. Las multas sin fecha de pago necesitan un listado ya confirmado como pagado en el mes.
+4. Revisa los importes sin asignar antes de exportar. Descarga la plantilla con Datos y Graficos, cinco hojas de respaldo, sus fórmulas y ranking. Si falta una fuente o no se reconocen las columnas, el proceso se detiene.
+
+### Cambios de la versión 1.1
+- Taller admite imágenes para transcripción manual, conserva las columnas originales A:N o A:O y evita repetir archivos idénticos en una tanda. Los datos PDF deben revisarse, especialmente las cotizaciones y las discrepancias entre el nombre y contenido. No incorpora OCR automático.
+- Autopistas reconoce el modelo mensual validado con N° móvil y maestro S:T, conserva la fila de cortes y actualiza gráficos y totales sin mezclar el detalle con el resumen.
+- Pareo rechaza archivos consolidados y fechas de trabajo repetidas, incluso si los archivos tienen nombres distintos. Mantiene el criterio de conteo por conductor, sin inferir el pareo uno a uno por horario.
+- Combustible no fue modificado.
